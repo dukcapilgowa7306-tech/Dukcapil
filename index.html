@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Harian Pemakaian Blanko KTP</title>
+  <style>
+    :root { --bg:#eef3f0; --card:#fff; --primary:#14532d; --primary-hover:#0f3f22; --text:#0f172a; --muted:#64748b; --border:#dbe5df; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:radial-gradient(circle at top,#e3efe8 0%,var(--bg) 60%); color:var(--text); padding:24px 16px; }
+    .container { max-width:1020px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:0 12px 32px rgba(20,83,45,.08); overflow:hidden; }
+    .topbar { background:linear-gradient(135deg,#14532d,#166534); color:#fff; padding:20px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .topbar h1 { margin:0; font-size:20px; }
+    .topbar p { margin:4px 0 0; font-size:13px; color:#dcfce7; }
+    .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .badge { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(255,255,255,.16); color:#fff; }
+    .badge.ok { background:#bbf7d0; color:#14532d; }
+    .btn { border:0; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-hover); }
+    .btn-light { background:#fff; color:var(--primary); }
+    .btn-ghost { background:#f1f5f9; color:#334155; }
+    .body { padding:22px 24px 26px; }
+    .settings-panel { display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
+    .settings-panel.open { display:block; }
+    .settings-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    .settings-row input { flex:1; min-width:260px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+    .stat .label { font-size:12px; color:var(--muted); font-weight:600; }
+    .stat .value { font-size:22px; font-weight:800; color:var(--primary); margin-top:4px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:14px; }
+    label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px; }
+    input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
+    .form-footer { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .msg { font-size:13px; font-weight:700; color:var(--primary); }
+    .msg.warn { color:#b91c1c; }
+    .table-wrap { margin-top:22px; border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th { background:var(--primary); color:#fff; text-align:left; padding:12px 14px; font-size:13px; white-space:nowrap; }
+    td { padding:11px 14px; border-bottom:1px solid #eef2f6; white-space:nowrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Rekap Harian Pemakaian Blanko KTP</h1>
+        <p>Input cepat harian &amp; sinkronisasi otomatis ke Google Sheets</p>
+      </div>
+      <div class="actions">
+        <span id="statusBadge" class="badge">Belum Terhubung</span>
+        <button id="toggleSettingsBtn" class="btn btn-light" type="button">Settings</button>
+      </div>
+    </div>
+
+    <div class="body">
+      <div id="settingsPanel" class="settings-panel open">
+        <label for="apiUrl">Koneksi Google Sheets (URL Web App /exec)</label>
+        <div class="settings-row">
+          <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button id="saveUrlBtn" class="btn btn-primary" type="button">Save URL</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="label">Total Terpakai (Berhasil + Rusak)</div><div id="totalPreview" class="value">100</div></div>
+        <div class="stat"><div class="label">Sisa Blanko (Awal - Total)</div><div id="sisaPreview" class="value">0</div></div>
+      </div>
+
+      <form id="rekapForm">
+        <div class="form-grid">
+          <div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="2026-12-29" required /></div>
+          <div><label for="blankoAwal">Blanko Awal</label><input id="blankoAwal" type="number" min="0" value="100" required /></div>
+          <div><label for="ktpBerhasil">KTP Berhasil</label><input id="ktpBerhasil" type="number" min="0" value="98" required /></div>
+          <div><label for="blankoRusak">Blanko Rusak</label><input id="blankoRusak" type="number" min="0" value="2" required /></div>
+          <div><label for="keterangan">Keterangan</label><input id="keterangan" type="text" placeholder="Contoh: Shift pagi" /></div>
+        </div>
+        <div class="form-footer">
+          <button id="submitBtn" class="btn btn-primary" type="submit">Save</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+          <button id="exportCsvBtn" class="btn btn-ghost" type="button">Export CSV</button>
+          <span id="msg" class="msg"></span>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tanggal</th><th>Blanko Awal</th><th>KTP Berhasil</th><th>Blanko Rusak</th><th>Total</th><th>Keterangan</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "blanko_ktp_exec_url";
+    let memoryUrl = "";
+    const apiInput = document.getElementById("apiUrl");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const statusBadge = document.getElementById("statusBadge");
+    const totalPreview = document.getElementById("totalPreview");
+    const sisaPreview = document.getElementById("sisaPreview");
+    const msg = document.getElementById("msg");
+    const tbody = document.getElementById("tbody");
+    const rowsData = [];
+
+    function readUrl() {
+      try { return localStorage.getItem(STORAGE_KEY) || memoryUrl || ""; }
+      catch (_) { return memoryUrl || ""; }
+    }
+    function writeUrl(val) {
+      memoryUrl = val;
+      try { localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+    }
+    function refreshStatus() {
+      const url = apiInput.value.trim();
+      if (url.endsWith("/exec")) {
+        statusBadge.textContent = "Terhubung";
+        statusBadge.className = "badge ok";
+      } else {
+        statusBadge.textContent = "Belum Terhubung";
+        statusBadge.className = "badge";
+      }
+    }
+    function updateStats() {
+      const awal = Number(document.getElementById("blankoAwal").value || 0);
+      const berhasil = Number(document.getElementById("ktpBerhasil").value || 0);
+      const rusak = Number(document.getElementById("blankoRusak").value || 0);
+      const total = berhasil + rusak;
+      const sisa = awal - total;
+      totalPreview.textContent = total;
+      sisaPreview.textContent = sisa;
+      sisaPreview.style.color = sisa < 0 ? "#b91c1c" : "#14532d";
+    }
+
+    apiInput.value = readUrl();
+    refreshStatus();
+    updateStats();
+
+    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+      settingsPanel.classList.toggle("open");
+    });
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const url = apiInput.value.trim();
+      writeUrl(url);
+      refreshStatus();
+      if (url.endsWith("/exec")) {
+        settingsPanel.classList.remove("open");
+        msg.className = "msg";
+        msg.textContent = "URL tersimpan & siap dipakai.";
+      } else {
+        msg.className = "msg warn";
+        msg.textContent = "Pastikan URL diakhiri /exec.";
+      }
+    });
+    ["blankoAwal", "ktpBerhasil", "blankoRusak"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateStats);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("ktpBerhasil").value = 0;
+      document.getElementById("blankoRusak").value = 0;
+      document.getElementById("keterangan").value = "";
+      updateStats();
+      msg.textContent = "";
+    });
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!rowsData.length) {
+        msg.className = "msg warn";
+        msg.textContent = "Belum ada data di tabel untuk di-export.";
+        return;
+      }
+      const header = ["Tanggal","Blanko Awal","KTP Berhasil","Blanko Rusak","Total","Keterangan"];
+      const lines = [header.join(",")].concat(
+        rowsData.map((r) => [r.tanggal,r.blankoAwal,r.ktpBerhasil,r.blankoRusak,r.total,`"${r.keterangan.replace(/"/g,'""')}"`].join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rekap-blanko-ktp.csv";
+      a.click();
+    });
+    document.getElementById("rekapForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = readUrl() || apiInput.value.trim();
+      if (!url) {
+        settingsPanel.classList.add("open");
+        msg.className = "msg warn";
+        msg.textContent = "Masukkan URL /exec dulu.";
+        return;
+      }
+      const payload = {
+        tanggal: document.getElementById("tanggal").value,
+        blankoAwal: Number(document.getElementById("blankoAwal").value || 0),
+        ktpBerhasil: Number(document.getElementById("ktpBerhasil").value || 0),
+        blankoRusak: Number(document.getElementById("blankoRusak").value || 0),
+        keterangan: document.getElementById("keterangan").value.trim()
+      };
+      payload.total = payload.ktpBerhasil + payload.blankoRusak;
+      msg.className = "msg";
+      msg.textContent = "Mengirim ke Google Sheets...";
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        rowsData.unshift(payload);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${payload.tanggal}</td><td>${payload.blankoAwal}</td><td>${payload.ktpBerhasil}</td><td>${payload.blankoRusak}</td><td>${payload.total}</td><td>${payload.keterangan}</td>`;
+        tbody.prepend(tr);
+        msg.className = "msg";
+        msg.textContent = "Terkirim ke Google Sheets!";
+      } catch (err) {
+        msg.className = "msg warn";
+        msg.textContent = "Gagal kirim: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
