@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f3f6f5;--card:#fff;--ink:#10251f;--muted:#5d7069;--line:#dce5e1;--green:#0f4a39;--on:#fff;--gold:#b98d2f;--red:#b42318}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1613;--card:#132320;--ink:#e8f0ed;--muted:#9bb0a9;--line:#27403a;--green:#3f9c7d;--on:#06150f;--gold:#d8b25a;--red:#ff8a7d}}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--bg:#0c1613;--card:#132320;--ink:#e8f0ed;--muted:#9bb0a9;--line:#27403a;--green:#3f9c7d;--on:#06150f;--gold:#d8b25a;--red:#ff8a7d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans","Segoe UI",sans-serif}
 main{max-width:1040px;margin:auto;padding:28px 16px}
@@ -36,6 +36,9 @@ table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeri
 th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
 th{font-size:12px;color:var(--muted);border-bottom:2px solid var(--green)}
 th:first-child,td:first-child{text-align:left}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.ops button{padding:28px 16px;font:600 20px Fraunces,Georgia,serif;border-top:4px solid var(--gold)}
+[hidden]{display:none!important}
 @media print{header button,#setup,#entry,.row{display:none}section{border:0;padding:0}*{print-color-adjust:exact}}
 </style>
 </head>
@@ -43,7 +46,7 @@ th:first-child,td:first-child{text-align:left}
 <main>
 <header>
   <div><h1>Rekap Pemakaian Blanko KTP</h1><p id="status">Belum terhubung</p></div>
-  <button id="toggle">Pengaturan</button>
+  <div class="row"><b id="who"></b><button id="switch">Ganti akun</button><button id="theme"></button><button id="toggle">Pengaturan</button></div>
 </header>
 
 <section id="setup" hidden>
@@ -51,8 +54,11 @@ th:first-child,td:first-child{text-align:left}
   <div class="row"><button id="saveUrl" class="main">Simpan URL</button><button id="reload">Muat ulang data</button></div>
 </section>
 
+<section id="pick"><h2>Pilih akun operator</h2><div class="ops" id="ops"></div></section>
+
+<div id="app" hidden>
 <section id="entry">
-  <h2>Input harian</h2>
+  <h2>Input hasil cetakan harian</h2>
   <form id="form">
     <div class="grid">
       <label>Tanggal<input id="tanggal" type="date" required></label>
@@ -70,17 +76,22 @@ th:first-child,td:first-child{text-align:left}
   <h2>Rekapitulasi</h2>
   <div class="row" id="tabs">
     <button data-p="hari">Harian</button><button data-p="pekan">Pekanan</button><button data-p="bulan">Bulanan</button><button data-p="tahun">Tahunan</button>
+    <select id="op" aria-label="Filter operator"></select>
     <select id="year" aria-label="Filter tahun"></select>
     <button id="csv">Ekspor CSV</button><button id="print">Cetak</button>
   </div>
   <div class="grid stats" id="stats"></div>
   <div id="chart" aria-hidden="true"></div>
+  <div class="scroll" id="perop"></div>
   <div class="scroll"><table><thead><tr><th>Periode</th><th>Awal</th><th>Berhasil</th><th>Rusak</th><th>Terpakai</th><th>Tambahan/koreksi</th><th>Sisa</th><th>% rusak</th><th>Keterangan</th></tr></thead><tbody id="tbody"></tbody></table></div>
 </section>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id), KEY="blanko_ktp_exec_url", CACHE="blanko_ktp_data";
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const OPS=["MUH THEZAR","MUSLIMAH R.","ANNISA FITRI"];
+let me="", ready=false;
 const BLN="Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" ");
 let url=store.get(KEY)||"", rows=[], period="hari", view=[];
 try{rows=JSON.parse(store.get(CACHE))||[]}catch(e){}
@@ -88,6 +99,7 @@ try{rows=JSON.parse(store.get(CACHE))||[]}catch(e){}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const date=s=>new Date(s+"T00:00:00Z");
 const fmt=d=>`${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+const mine=()=>sorted().filter(r=>r.operator===me);
 const sorted=()=>[...rows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
 const sisaOf=r=>r.blankoAwal-r.ktpBerhasil-r.blankoRusak;
 const say=(t,warn)=>{$("msg").textContent=t;$("msg").className=warn?"warn":""};
@@ -106,14 +118,23 @@ function labelOf(k){
   const end=date(k);end.setUTCDate(end.getUTCDate()+6);
   return fmt(date(k))+" – "+fmt(end);
 }
-function summarize(){
-  const groups=new Map();
+function summarize(op){
+  const groups=new Map(), carry=new Map();
   for(const r of sorted()){
-    const k=keyOf(r.tanggal);
+    if(op&&r.operator!==op)continue;
+    const k=keyOf(r.tanggal), o=r.operator||"";
     let g=groups.get(k);
-    if(!g)groups.set(k,g={k,awal:r.blankoAwal,ok:0,bad:0,ket:new Set()});
-    g.ok+=r.ktpBerhasil;g.bad+=r.blankoRusak;g.sisa=sisaOf(r);
+    if(!g)groups.set(k,g={k,ops:new Map(),ok:0,bad:0,ket:new Set()});
+    let s=g.ops.get(o);
+    if(!s)g.ops.set(o,s={awal:r.blankoAwal});
+    s.sisa=sisaOf(r);g.ok+=r.ktpBerhasil;g.bad+=r.blankoRusak;
     if(r.keterangan)g.ket.add(r.keterangan);
+  }
+  // stok operator yang tidak input di suatu periode tetap dihitung
+  for(const g of groups.values()){
+    g.awal=g.sisa=0;
+    for(const [o,v] of carry)if(!g.ops.has(o)){g.awal+=v;g.sisa+=v}
+    for(const [o,s] of g.ops){g.awal+=s.awal;g.sisa+=s.sisa;if(o)carry.set(o,s.sisa)}
   }
   const y=$("year").value;
   // pekan lintas tahun muncul di kedua tahun
@@ -132,7 +153,12 @@ function render(){
   const years=[...new Set(rows.map(r=>r.tanggal.slice(0,4)))].sort().reverse();
   $("year").innerHTML='<option value="">Semua tahun</option>'+years.map(v=>`<option>${v}</option>`).join("");
   $("year").value=years.includes(y)?y:"";
-  view=summarize();
+  const op=$("op").value;
+  view=summarize(op);
+  $("perop").hidden=!!op;
+  $("perop").innerHTML='<table><thead><tr><th>Operator</th><th>Berhasil</th><th>Rusak</th><th>Terpakai</th><th>Sisa</th></tr></thead><tbody>'+OPS.map(n=>{
+    const v=summarize(n), a=v.reduce((s,g)=>s+g.ok,0), c=v.reduce((s,g)=>s+g.bad,0);
+    return `<tr><td>${n}</td><td>${a}</td><td>${c}</td><td>${a+c}</td><td>${v.length?v.at(-1).sisa:"–"}</td></tr>`}).join("")+'</tbody></table><p></p>';
   const ok=view.reduce((s,g)=>s+g.ok,0), bad=view.reduce((s,g)=>s+g.bad,0);
   $("stats").innerHTML=[["KTP berhasil",ok],["Blanko rusak",bad],["Tingkat rusak",(ok+bad?(bad/(ok+bad)*100).toFixed(1):0)+"%"],["Sisa terakhir",view.length?view.at(-1).sisa:"–"]]
     .map(([l,v])=>`<div>${l}<b>${v.toLocaleString("id-ID")}</b></div>`).join("");
@@ -142,7 +168,7 @@ function render(){
     ||'<tr><td colspan="9">Belum ada data. Isi input harian atau muat ulang dari Google Sheets.</td></tr>';
   document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===period));
 }
-function fillAwal(){const l=sorted().at(-1);if(l&&!$("blankoAwal").value)$("blankoAwal").value=sisaOf(l);preview()}
+function fillAwal(){const l=mine().at(-1);if(l&&!$("blankoAwal").value)$("blankoAwal").value=sisaOf(l);preview()}
 function preview(){
   const used=+$("ktpBerhasil").value+ +$("blankoRusak").value;
   const sisa=+$("blankoAwal").value-used;
@@ -150,12 +176,13 @@ function preview(){
   $("preview").className=sisa<0?"warn":"";
 }
 async function load(){
+  ready=false;
   if(!url.endsWith("/exec")){$("status").textContent="Belum terhubung";$("setup").hidden=false;return}
   $("status").textContent="Memuat data…";
   try{
     const res=await(await fetch(url+"?action=list",{cache:"no-store"})).json();
-    if(!res.ok)throw Error();
-    rows=res.data;store.set(CACHE,JSON.stringify(rows));
+    if(!res.ok||res.v!==2)throw Error();
+    ready=true;rows=res.data;store.set(CACHE,JSON.stringify(rows));
     $("status").textContent=`Terhubung, ${rows.length} catatan dari Google Sheets`;
     render();fillAwal();
   }catch(e){$("status").textContent="Gagal memuat. Periksa URL dan pastikan Apps Script sudah diperbarui."}
@@ -163,11 +190,12 @@ async function load(){
 $("form").onsubmit=async e=>{
   e.preventDefault();
   if(!url.endsWith("/exec")){$("setup").hidden=false;return say("Isi URL Web App (/exec) dulu.",true)}
-  const p={tanggal:$("tanggal").value,keterangan:$("keterangan").value.trim()};
+  if(!ready)return say("Data belum termuat. Klik Muat ulang data, dan pastikan Code.gs baru sudah di-deploy.",true);
+  const p={operator:me,tanggal:$("tanggal").value,keterangan:$("keterangan").value.trim()};
   for(const k of ["blankoAwal","ktpBerhasil","blankoRusak"])p[k]=+$(k).value;
   p.total=p.ktpBerhasil+p.blankoRusak;
   if(p.total>p.blankoAwal)return say("Terpakai melebihi blanko awal. Periksa angkanya.",true);
-  if(rows.some(r=>r.tanggal===p.tanggal)&&!confirm("Tanggal ini sudah ada datanya. Tambahkan lagi (misalnya shift lain)?"))return;
+  if(mine().some(r=>r.tanggal===p.tanggal)&&!confirm("Tanggal ini sudah ada datanya. Tambahkan lagi (misalnya shift lain)?"))return;
   $("submit").disabled=true;say("Menyimpan…");
   try{
     const res=await(await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})).json();
@@ -193,14 +221,28 @@ $("print").onclick=()=>print();
 $("csv").onclick=()=>{
   if(!view.length)return say("Belum ada data untuk diekspor.",true);
   const q=v=>`"${String(v).replace(/^[=+@]|^-(?!\d)/,"'$&").replace(/"/g,'""')}"`;
-  const lines=[["Periode","Awal","Berhasil","Rusak","Terpakai","Tambahan/Koreksi","Sisa","% Rusak","Keterangan"],...view.map(g=>Object.values(g))];
+  const lines=[["Operator","Periode","Awal","Berhasil","Rusak","Terpakai","Tambahan/Koreksi","Sisa","% Rusak","Keterangan"],...view.map(g=>[$("op").value||"Semua operator",...Object.values(g)])];
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.map(l=>l.map(q).join(",")).join("\n")],{type:"text/csv"}));
-  a.download=`rekap-blanko-${period}.csv`;a.click();
+  a.download=`rekap-blanko-${period}-${($("op").value||"semua").replace(/\W+/g,"-")}.csv`;a.click();
 };
-const now=new Date();
-$("tanggal").value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-$("url").value=url;render();fillAwal();load();
+$("url").value=url;
+$("op").innerHTML='<option value="">Semua operator</option>'+OPS.map(n=>`<option>${n}</option>`).join("");
+$("ops").innerHTML=OPS.map(n=>`<button data-op="${n}">${n}</button>`).join("");
+function choose(n){
+  me=n;$("pick").hidden=!!n;$("app").hidden=$("switch").hidden=!n;
+  $("who").textContent=n;$("op").value=n;
+  $("form").reset();$("blankoAwal").value="";today();say("");render();fillAwal();
+  if(n)load();
+}
+function today(){const d=new Date();$("tanggal").value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function setTheme(t){document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"Mode terang":"Mode gelap"}
+$("ops").onclick=e=>{if(e.target.dataset.op)choose(e.target.dataset.op)};
+$("switch").onclick=()=>choose("");
+$("op").onchange=render;
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";store.set("blanko_theme",t);setTheme(t)};
+setTheme(store.get("blanko_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+choose("");load();
 </script>
 </body>
 </html>
