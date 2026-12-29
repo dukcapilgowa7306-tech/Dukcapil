@@ -1,224 +1,206 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekap Harian Pemakaian Blanko KTP</title>
-  <style>
-    :root { --bg:#eef3f0; --card:#fff; --primary:#14532d; --primary-hover:#0f3f22; --text:#0f172a; --muted:#64748b; --border:#dbe5df; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:radial-gradient(circle at top,#e3efe8 0%,var(--bg) 60%); color:var(--text); padding:24px 16px; }
-    .container { max-width:1020px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:0 12px 32px rgba(20,83,45,.08); overflow:hidden; }
-    .topbar { background:linear-gradient(135deg,#14532d,#166534); color:#fff; padding:20px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
-    .topbar h1 { margin:0; font-size:20px; }
-    .topbar p { margin:4px 0 0; font-size:13px; color:#dcfce7; }
-    .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .badge { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(255,255,255,.16); color:#fff; }
-    .badge.ok { background:#bbf7d0; color:#14532d; }
-    .btn { border:0; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; }
-    .btn-primary { background:var(--primary); color:#fff; }
-    .btn-primary:hover { background:var(--primary-hover); }
-    .btn-light { background:#fff; color:var(--primary); }
-    .btn-ghost { background:#f1f5f9; color:#334155; }
-    .body { padding:22px 24px 26px; }
-    .settings-panel { display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
-    .settings-panel.open { display:block; }
-    .settings-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
-    .settings-row input { flex:1; min-width:260px; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
-    .stat { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
-    .stat .label { font-size:12px; color:var(--muted); font-weight:600; }
-    .stat .value { font-size:22px; font-weight:800; color:var(--primary); margin-top:4px; }
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:14px; }
-    label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px; }
-    input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
-    .form-footer { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-    .msg { font-size:13px; font-weight:700; color:var(--primary); }
-    .msg.warn { color:#b91c1c; }
-    .table-wrap { margin-top:22px; border:1px solid var(--border); border-radius:12px; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:14px; }
-    th { background:var(--primary); color:#fff; text-align:left; padding:12px 14px; font-size:13px; white-space:nowrap; }
-    td { padding:11px 14px; border-bottom:1px solid #eef2f6; white-space:nowrap; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekap Pemakaian Blanko KTP</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f5;--card:#fff;--ink:#10251f;--muted:#5d7069;--line:#dce5e1;--green:#0f4a39;--on:#fff;--gold:#b98d2f;--red:#b42318}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1613;--card:#132320;--ink:#e8f0ed;--muted:#9bb0a9;--line:#27403a;--green:#3f9c7d;--on:#06150f;--gold:#d8b25a;--red:#ff8a7d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans","Segoe UI",sans-serif}
+main{max-width:1040px;margin:auto;padding:28px 16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;border-bottom:3px double var(--gold);padding-bottom:14px;margin-bottom:20px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.2}
+h1{font-size:28px}h2{font-size:18px;margin-bottom:12px}
+p{margin:4px 0;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{font-weight:600;font-size:12px;display:block}
+input,select{width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+button{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+button:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row select{width:auto;margin:0}
+#msg{font-weight:600}.warn{color:var(--red)}
+.stats{margin:14px 0;border-block:1px solid var(--line);padding:12px 0}
+.stats b{display:block;font:600 28px Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+#chart{display:flex;gap:6px;align-items:flex-end;height:130px;margin-bottom:14px}
+#chart div{flex:1;max-width:56px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--muted)}
+#chart i{display:block;background:var(--green)}#chart i.r{background:var(--gold)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);border-bottom:2px solid var(--green)}
+th:first-child,td:first-child{text-align:left}
+@media print{header button,#setup,#entry,.row{display:none}section{border:0;padding:0}*{print-color-adjust:exact}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div>
-        <h1>Rekap Harian Pemakaian Blanko KTP</h1>
-        <p>Input cepat harian &amp; sinkronisasi otomatis ke Google Sheets</p>
-      </div>
-      <div class="actions">
-        <span id="statusBadge" class="badge">Belum Terhubung</span>
-        <button id="toggleSettingsBtn" class="btn btn-light" type="button">Settings</button>
-      </div>
+<main>
+<header>
+  <div><h1>Rekap Pemakaian Blanko KTP</h1><p id="status">Belum terhubung</p></div>
+  <button id="toggle">Pengaturan</button>
+</header>
+
+<section id="setup" hidden>
+  <label>URL Web App Google Sheets<input id="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+  <div class="row"><button id="saveUrl" class="main">Simpan URL</button><button id="reload">Muat ulang data</button></div>
+</section>
+
+<section id="entry">
+  <h2>Input harian</h2>
+  <form id="form">
+    <div class="grid">
+      <label>Tanggal<input id="tanggal" type="date" required></label>
+      <label>Blanko awal<input id="blankoAwal" type="number" min="0" required></label>
+      <label>KTP berhasil<input id="ktpBerhasil" type="number" min="0" required></label>
+      <label>Blanko rusak<input id="blankoRusak" type="number" min="0" value="0" required></label>
+      <label>Keterangan<input id="keterangan" placeholder="Contoh: shift pagi"></label>
     </div>
+    <div class="row"><button class="main" id="submit">Simpan data</button><span id="preview"></span></div>
+    <p id="msg" role="status"></p>
+  </form>
+</section>
 
-    <div class="body">
-      <div id="settingsPanel" class="settings-panel open">
-        <label for="apiUrl">Koneksi Google Sheets (URL Web App /exec)</label>
-        <div class="settings-row">
-          <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
-          <button id="saveUrlBtn" class="btn btn-primary" type="button">Save URL</button>
-        </div>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><div class="label">Total Terpakai (Berhasil + Rusak)</div><div id="totalPreview" class="value">100</div></div>
-        <div class="stat"><div class="label">Sisa Blanko (Awal - Total)</div><div id="sisaPreview" class="value">0</div></div>
-      </div>
-
-      <form id="rekapForm">
-        <div class="form-grid">
-          <div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="2026-12-29" required /></div>
-          <div><label for="blankoAwal">Blanko Awal</label><input id="blankoAwal" type="number" min="0" value="100" required /></div>
-          <div><label for="ktpBerhasil">KTP Berhasil</label><input id="ktpBerhasil" type="number" min="0" value="98" required /></div>
-          <div><label for="blankoRusak">Blanko Rusak</label><input id="blankoRusak" type="number" min="0" value="2" required /></div>
-          <div><label for="keterangan">Keterangan</label><input id="keterangan" type="text" placeholder="Contoh: Shift pagi" /></div>
-        </div>
-        <div class="form-footer">
-          <button id="submitBtn" class="btn btn-primary" type="submit">Save</button>
-          <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
-          <button id="exportCsvBtn" class="btn btn-ghost" type="button">Export CSV</button>
-          <span id="msg" class="msg"></span>
-        </div>
-      </form>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Tanggal</th><th>Blanko Awal</th><th>KTP Berhasil</th><th>Blanko Rusak</th><th>Total</th><th>Keterangan</th></tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </div>
+<section>
+  <h2>Rekapitulasi</h2>
+  <div class="row" id="tabs">
+    <button data-p="hari">Harian</button><button data-p="pekan">Pekanan</button><button data-p="bulan">Bulanan</button><button data-p="tahun">Tahunan</button>
+    <select id="year" aria-label="Filter tahun"></select>
+    <button id="csv">Ekspor CSV</button><button id="print">Cetak</button>
   </div>
+  <div class="grid stats" id="stats"></div>
+  <div id="chart" aria-hidden="true"></div>
+  <div class="scroll"><table><thead><tr><th>Periode</th><th>Awal</th><th>Berhasil</th><th>Rusak</th><th>Terpakai</th><th>Tambahan/koreksi</th><th>Sisa</th><th>% rusak</th><th>Keterangan</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY="blanko_ktp_exec_url", CACHE="blanko_ktp_data";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const BLN="Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" ");
+let url=store.get(KEY)||"", rows=[], period="hari", view=[];
+try{rows=JSON.parse(store.get(CACHE))||[]}catch(e){}
 
-  <script>
-    const STORAGE_KEY = "blanko_ktp_exec_url";
-    let memoryUrl = "";
-    const apiInput = document.getElementById("apiUrl");
-    const settingsPanel = document.getElementById("settingsPanel");
-    const statusBadge = document.getElementById("statusBadge");
-    const totalPreview = document.getElementById("totalPreview");
-    const sisaPreview = document.getElementById("sisaPreview");
-    const msg = document.getElementById("msg");
-    const tbody = document.getElementById("tbody");
-    const rowsData = [];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const date=s=>new Date(s+"T00:00:00Z");
+const fmt=d=>`${d.getUTCDate()} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+const sorted=()=>[...rows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+const sisaOf=r=>r.blankoAwal-r.ktpBerhasil-r.blankoRusak;
+const say=(t,warn)=>{$("msg").textContent=t;$("msg").className=warn?"warn":""};
 
-    function readUrl() {
-      try { return localStorage.getItem(STORAGE_KEY) || memoryUrl || ""; }
-      catch (_) { return memoryUrl || ""; }
-    }
-    function writeUrl(val) {
-      memoryUrl = val;
-      try { localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
-    }
-    function refreshStatus() {
-      const url = apiInput.value.trim();
-      if (url.endsWith("/exec")) {
-        statusBadge.textContent = "Terhubung";
-        statusBadge.className = "badge ok";
-      } else {
-        statusBadge.textContent = "Belum Terhubung";
-        statusBadge.className = "badge";
-      }
-    }
-    function updateStats() {
-      const awal = Number(document.getElementById("blankoAwal").value || 0);
-      const berhasil = Number(document.getElementById("ktpBerhasil").value || 0);
-      const rusak = Number(document.getElementById("blankoRusak").value || 0);
-      const total = berhasil + rusak;
-      const sisa = awal - total;
-      totalPreview.textContent = total;
-      sisaPreview.textContent = sisa;
-      sisaPreview.style.color = sisa < 0 ? "#b91c1c" : "#14532d";
-    }
-
-    apiInput.value = readUrl();
-    refreshStatus();
-    updateStats();
-
-    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
-      settingsPanel.classList.toggle("open");
-    });
-    document.getElementById("saveUrlBtn").addEventListener("click", () => {
-      const url = apiInput.value.trim();
-      writeUrl(url);
-      refreshStatus();
-      if (url.endsWith("/exec")) {
-        settingsPanel.classList.remove("open");
-        msg.className = "msg";
-        msg.textContent = "URL tersimpan & siap dipakai.";
-      } else {
-        msg.className = "msg warn";
-        msg.textContent = "Pastikan URL diakhiri /exec.";
-      }
-    });
-    ["blankoAwal", "ktpBerhasil", "blankoRusak"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateStats);
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      document.getElementById("ktpBerhasil").value = 0;
-      document.getElementById("blankoRusak").value = 0;
-      document.getElementById("keterangan").value = "";
-      updateStats();
-      msg.textContent = "";
-    });
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!rowsData.length) {
-        msg.className = "msg warn";
-        msg.textContent = "Belum ada data di tabel untuk di-export.";
-        return;
-      }
-      const header = ["Tanggal","Blanko Awal","KTP Berhasil","Blanko Rusak","Total","Keterangan"];
-      const lines = [header.join(",")].concat(
-        rowsData.map((r) => [r.tanggal,r.blankoAwal,r.ktpBerhasil,r.blankoRusak,r.total,`"${r.keterangan.replace(/"/g,'""')}"`].join(","))
-      );
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "rekap-blanko-ktp.csv";
-      a.click();
-    });
-    document.getElementById("rekapForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const url = readUrl() || apiInput.value.trim();
-      if (!url) {
-        settingsPanel.classList.add("open");
-        msg.className = "msg warn";
-        msg.textContent = "Masukkan URL /exec dulu.";
-        return;
-      }
-      const payload = {
-        tanggal: document.getElementById("tanggal").value,
-        blankoAwal: Number(document.getElementById("blankoAwal").value || 0),
-        ktpBerhasil: Number(document.getElementById("ktpBerhasil").value || 0),
-        blankoRusak: Number(document.getElementById("blankoRusak").value || 0),
-        keterangan: document.getElementById("keterangan").value.trim()
-      };
-      payload.total = payload.ktpBerhasil + payload.blankoRusak;
-      msg.className = "msg";
-      msg.textContent = "Mengirim ke Google Sheets...";
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        rowsData.unshift(payload);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${payload.tanggal}</td><td>${payload.blankoAwal}</td><td>${payload.ktpBerhasil}</td><td>${payload.blankoRusak}</td><td>${payload.total}</td><td>${payload.keterangan}</td>`;
-        tbody.prepend(tr);
-        msg.className = "msg";
-        msg.textContent = "Terkirim ke Google Sheets!";
-      } catch (err) {
-        msg.className = "msg warn";
-        msg.textContent = "Gagal kirim: " + err.message;
-      }
-    });
-  </script>
+function keyOf(t){
+  if(period==="tahun")return t.slice(0,4);
+  if(period==="bulan")return t.slice(0,7);
+  if(period==="hari")return t;
+  const d=date(t);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7); // Senin
+  return d.toISOString().slice(0,10);
+}
+function labelOf(k){
+  if(period==="tahun")return k;
+  if(period==="bulan")return BLN[+k.slice(5)-1]+" "+k.slice(0,4);
+  if(period==="hari")return fmt(date(k));
+  const end=date(k);end.setUTCDate(end.getUTCDate()+6);
+  return fmt(date(k))+" – "+fmt(end);
+}
+function summarize(){
+  const groups=new Map();
+  for(const r of sorted()){
+    const k=keyOf(r.tanggal);
+    let g=groups.get(k);
+    if(!g)groups.set(k,g={k,awal:r.blankoAwal,ok:0,bad:0,ket:new Set()});
+    g.ok+=r.ktpBerhasil;g.bad+=r.blankoRusak;g.sisa=sisaOf(r);
+    if(r.keterangan)g.ket.add(r.keterangan);
+  }
+  const y=$("year").value;
+  // pekan lintas tahun muncul di kedua tahun
+  return [...groups.values()].filter(g=>{
+    if(!y)return true;
+    if(g.k.startsWith(y))return true;
+    if(period!=="pekan")return false;
+    const e=date(g.k);e.setUTCDate(e.getUTCDate()+6);return String(e.getUTCFullYear())===y;
+  }).map(g=>{
+    const used=g.ok+g.bad;
+    return{label:labelOf(g.k),awal:g.awal,ok:g.ok,bad:g.bad,used,adj:g.sisa-(g.awal-used),sisa:g.sisa,pct:used?(g.bad/used*100).toFixed(1):"0.0",ket:[...g.ket].join(", ")};
+  });
+}
+function render(){
+  const y=$("year").value;
+  const years=[...new Set(rows.map(r=>r.tanggal.slice(0,4)))].sort().reverse();
+  $("year").innerHTML='<option value="">Semua tahun</option>'+years.map(v=>`<option>${v}</option>`).join("");
+  $("year").value=years.includes(y)?y:"";
+  view=summarize();
+  const ok=view.reduce((s,g)=>s+g.ok,0), bad=view.reduce((s,g)=>s+g.bad,0);
+  $("stats").innerHTML=[["KTP berhasil",ok],["Blanko rusak",bad],["Tingkat rusak",(ok+bad?(bad/(ok+bad)*100).toFixed(1):0)+"%"],["Sisa terakhir",view.length?view.at(-1).sisa:"–"]]
+    .map(([l,v])=>`<div>${l}<b>${v.toLocaleString("id-ID")}</b></div>`).join("");
+  const last=view.slice(-12), max=Math.max(1,...last.map(g=>g.used));
+  $("chart").innerHTML=last.map(g=>`<div title="${g.label}: ${g.used}">${g.used}<i class="r" style="height:${g.bad/max*80}%"></i><i style="height:${g.ok/max*80}%"></i></div>`).join("");
+  $("tbody").innerHTML=[...view].reverse().map(g=>`<tr><td>${g.label}</td><td>${g.awal}</td><td>${g.ok}</td><td>${g.bad}</td><td>${g.used}</td><td>${g.adj>0?"+":""}${g.adj}</td><td>${g.sisa}</td><td>${g.pct}%</td><td>${esc(g.ket)}</td></tr>`).join("")
+    ||'<tr><td colspan="9">Belum ada data. Isi input harian atau muat ulang dari Google Sheets.</td></tr>';
+  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===period));
+}
+function fillAwal(){const l=sorted().at(-1);if(l&&!$("blankoAwal").value)$("blankoAwal").value=sisaOf(l);preview()}
+function preview(){
+  const used=+$("ktpBerhasil").value+ +$("blankoRusak").value;
+  const sisa=+$("blankoAwal").value-used;
+  $("preview").textContent=`Terpakai ${used}, sisa ${sisa}`;
+  $("preview").className=sisa<0?"warn":"";
+}
+async function load(){
+  if(!url.endsWith("/exec")){$("status").textContent="Belum terhubung";$("setup").hidden=false;return}
+  $("status").textContent="Memuat data…";
+  try{
+    const res=await(await fetch(url+"?action=list",{cache:"no-store"})).json();
+    if(!res.ok)throw Error();
+    rows=res.data;store.set(CACHE,JSON.stringify(rows));
+    $("status").textContent=`Terhubung, ${rows.length} catatan dari Google Sheets`;
+    render();fillAwal();
+  }catch(e){$("status").textContent="Gagal memuat. Periksa URL dan pastikan Apps Script sudah diperbarui."}
+}
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  if(!url.endsWith("/exec")){$("setup").hidden=false;return say("Isi URL Web App (/exec) dulu.",true)}
+  const p={tanggal:$("tanggal").value,keterangan:$("keterangan").value.trim()};
+  for(const k of ["blankoAwal","ktpBerhasil","blankoRusak"])p[k]=+$(k).value;
+  p.total=p.ktpBerhasil+p.blankoRusak;
+  if(p.total>p.blankoAwal)return say("Terpakai melebihi blanko awal. Periksa angkanya.",true);
+  if(rows.some(r=>r.tanggal===p.tanggal)&&!confirm("Tanggal ini sudah ada datanya. Tambahkan lagi (misalnya shift lain)?"))return;
+  $("submit").disabled=true;say("Menyimpan…");
+  try{
+    const res=await(await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})).json();
+    if(!res.ok)throw Error();
+    rows.push(p);store.set(CACHE,JSON.stringify(rows));
+    $("ktpBerhasil").value=$("keterangan").value=$("blankoAwal").value="";$("blankoRusak").value=0;
+    render();fillAwal();say("Data tersimpan.");
+  }catch(err){say("Status simpan tidak pasti. Cek Google Sheets sebelum mengirim ulang.",true)}
+  $("submit").disabled=false;
+};
+$("form").oninput=preview;
+$("toggle").onclick=()=>$("setup").hidden=!$("setup").hidden;
+$("saveUrl").onclick=()=>{
+  const v=$("url").value.trim();
+  if(!v.endsWith("/exec"))return say("URL harus diakhiri /exec.",true);
+  if(v!==url){rows=[];store.set(CACHE,"[]");render()}
+  url=v;store.set(KEY,v);$("setup").hidden=true;load();
+};
+$("reload").onclick=load;
+$("tabs").onclick=e=>{if(e.target.dataset.p){period=e.target.dataset.p;render()}};
+$("year").onchange=render;
+$("print").onclick=()=>print();
+$("csv").onclick=()=>{
+  if(!view.length)return say("Belum ada data untuk diekspor.",true);
+  const q=v=>`"${String(v).replace(/^[=+@]|^-(?!\d)/,"'$&").replace(/"/g,'""')}"`;
+  const lines=[["Periode","Awal","Berhasil","Rusak","Terpakai","Tambahan/Koreksi","Sisa","% Rusak","Keterangan"],...view.map(g=>Object.values(g))];
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.map(l=>l.map(q).join(",")).join("\n")],{type:"text/csv"}));
+  a.download=`rekap-blanko-${period}.csv`;a.click();
+};
+const now=new Date();
+$("tanggal").value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("url").value=url;render();fillAwal();load();
+</script>
 </body>
 </html>
